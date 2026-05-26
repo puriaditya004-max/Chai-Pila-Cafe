@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chai Pila Cafe & Restaurant</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primary: #C84B11;
+    --primary-dark: #A03B0D;
+    --primary-light: #E8651A;
+    --accent: #F5A623;
+    --bg: #FFFFFF;
+    --bg-secondary: #F9F5F0;
+    --bg-tertiary: #FDF8F3;
+    --text: #1A1008;
+    --text-muted: #6B5B4E;
+    --text-light: #9C8A7E;
+    --border: #EDE3D8;
+    --card-shadow: 0 2px 16px rgba(200,75,17,0.08);
+    --sidebar-width: 320px;
+  }
+  [data-theme="dark"] {
+    --bg: #1A1008;
+    --bg-secondary: #241810;
+    --bg-tertiary: #2E1F12;
+    --text: #F9F0E6;
+    --text-muted: #C4A98A;
+    --text-light: #8A7060;
+    --border: #3D2A1A;
+    --card-shadow: 0 2px 16px rgba(0,0,0,0.3);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); transition: background 0.3s, color 0.3s; }
+  a { text-decoration: none; color: inherit; }
+
+  /* TOPBAR */
+  .topbar { background: var(--primary); color: white; text-align: center; font-size: 13px; padding: 6px; letter-spacing: 0.5px; }
+
+  /* NAVBAR */
+  .navbar { background: var(--bg); border-bottom: 1px solid var(--border); padding: 0 24px; display: flex; align-items: center; gap: 20px; height: 70px; position: sticky; top: 0; z-index: 100; }
+  .logo { display: flex; align-items: center; gap: 10px; }
+  .logo-icon { width: 44px; height: 44px; background: var(--primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 22px; }
+  .logo-text h1 { font-family: 'Playfair Display', serif; font-size: 18px; color: var(--primary); line-height: 1; }
+  .logo-text span { font-size: 11px; color: var(--text-muted); }
+  .search-bar { flex: 1; max-width: 420px; position: relative; }
+  .search-bar input { width: 100%; padding: 10px 44px 10px 16px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 14px; background: var(--bg-secondary); color: var(--text); font-family: 'DM Sans', sans-serif; outline: none; transition: border-color 0.2s; }
+  .search-bar input:focus { border-color: var(--primary); }
+  .search-btn { position: absolute; right: 0; top: 0; height: 100%; width: 44px; background: var(--primary); border: none; border-radius: 0 8px 8px 0; cursor: pointer; color: white; font-size: 16px; display: flex; align-items: center; justify-content: center; }
+  .nav-actions { display: flex; align-items: center; gap: 4px; margin-left: auto; }
+  .nav-location { display: flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 8px; cursor: pointer; font-size: 13px; }
+  .nav-location span { font-weight: 600; color: var(--text); }
+  .nav-location small { color: var(--text-muted); display: block; }
+  .nav-btn { display: flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 500; border: none; background: transparent; color: var(--text); font-family: 'DM Sans', sans-serif; position: relative; transition: background 0.2s; }
+  .nav-btn:hover { background: var(--bg-secondary); }
+  .nav-btn svg { width: 18px; height: 18px; }
+  .cart-badge { position: absolute; top: 4px; right: 4px; background: var(--primary); color: white; border-radius: 50%; width: 18px; height: 18px; font-size: 10px; display: flex; align-items: center; justify-content: center; font-weight: 700; }
+  .dark-toggle { background: var(--bg-secondary); border: 1.5px solid var(--border); border-radius: 20px; padding: 6px 14px; cursor: pointer; font-size: 13px; font-weight: 500; color: var(--text); display: flex; align-items: center; gap: 6px; }
+
+  /* CATEGORY NAV */
+  .cat-nav { background: var(--bg); border-bottom: 1px solid var(--border); display: flex; align-items: center; overflow-x: auto; gap: 0; padding: 0 24px; scrollbar-width: none; }
+  .cat-nav::-webkit-scrollbar { display: none; }
+  .all-cat { background: var(--text); color: var(--bg); padding: 0 20px; height: 48px; display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; cursor: pointer; white-space: nowrap; flex-shrink: 0; margin-right: 4px; }
+  .cat-link { padding: 0 16px; height: 48px; display: flex; align-items: center; font-size: 14px; font-weight: 500; cursor: pointer; white-space: nowrap; color: var(--text-muted); border-bottom: 2px solid transparent; transition: all 0.2s; flex-shrink: 0; }
+  .cat-link:hover, .cat-link.active { color: var(--primary); border-bottom-color: var(--primary); }
+  .cat-link-dark { margin-left: auto; display: flex; align-items: center; gap: 6px; padding: 0 16px; font-size: 14px; font-weight: 500; color: var(--text-muted); cursor: pointer; }
+
+  /* MAIN LAYOUT */
+  .main-layout { display: flex; gap: 0; max-width: 1400px; margin: 0 auto; }
+
+  /* LEFT SIDEBAR */
+  .left-sidebar { width: 200px; flex-shrink: 0; padding: 16px 0; background: var(--bg); border-right: 1px solid var(--border); min-height: calc(100vh - 120px); }
+  .sidebar-item { display: flex; align-items: center; gap: 10px; padding: 12px 20px; cursor: pointer; font-size: 14px; font-weight: 500; color: var(--text-muted); transition: all 0.2s; }
+  .sidebar-item:hover { background: var(--bg-secondary); color: var(--primary); }
+  .sidebar-item .si-icon { width: 36px; height: 36px; border-radius: 50%; background: var(--bg-secondary); display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+
+  /* CENTER CONTENT */
+  .center-content { flex: 1; padding: 20px; overflow: hidden; }
+
+  /* HERO */
+  .hero { background: linear-gradient(135deg, #1A0A02 0%, #3D1A08 40%, #C84B11 100%); border-radius: 16px; padding: 36px 40px; display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; overflow: hidden; position: relative; min-height: 220px; }
+  .hero::before { content: ''; position: absolute; top: -40px; right: -40px; width: 300px; height: 300px; background: radial-gradient(circle, rgba(245,166,35,0.15) 0%, transparent 70%); border-radius: 50%; }
+  .hero-text h2 { font-family: 'Playfair Display', serif; font-size: 38px; color: white; line-height: 1.1; margin-bottom: 6px; }
+  .hero-text h2 span { color: var(--accent); }
+  .hero-text p { color: rgba(255,255,255,0.7); font-size: 14px; margin-bottom: 20px; }
+  .hero-text p strong { color: var(--accent); }
+  .btn-primary { background: var(--primary); color: white; border: none; padding: 12px 28px; border-radius: 8px; font-size: 15px; font-weight: 600; cursor: pointer; font-family: 'DM Sans', sans-serif; transition: background 0.2s, transform 0.1s; }
+  .btn-primary:hover { background: var(--primary-dark); transform: translateY(-1px); }
+  .hero-image { position: absolute; right: 30px; top: 50%; transform: translateY(-50%); width: 280px; height: 200px; }
+  .pizza-circle { width: 180px; height: 180px; border-radius: 50%; background: radial-gradient(circle at 40% 40%, #E8851A, #C84B11, #8B2E0D); position: absolute; right: 60px; top: 10px; display: flex; align-items: center; justify-content: center; font-size: 80px; box-shadow: 0 8px 32px rgba(200,75,17,0.4); }
+  .burger-circle { width: 100px; height: 100px; border-radius: 50%; background: radial-gradient(circle at 40% 40%, #F5A623, #E8851A); position: absolute; left: 0; bottom: -10px; display: flex; align-items: center; justify-content: center; font-size: 44px; box-shadow: 0 4px 16px rgba(245,166,35,0.3); }
+
+  /* COMBO CARDS */
+  .section-title { font-size: 18px; font-weight: 700; color: var(--text); margin-bottom: 14px; }
+  .combo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 28px; }
+  .combo-card { background: var(--bg); border: 1.5px solid var(--border); border-radius: 12px; padding: 16px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; transition: all 0.2s; box-shadow: var(--card-shadow); }
+  .combo-card:hover { border-color: var(--primary); transform: translateY(-2px); }
+  .combo-info h3 { font-size: 15px; font-weight: 700; margin-bottom: 3px; }
+  .combo-info p { font-size: 12px; color: var(--text-muted); margin-bottom: 8px; }
+  .combo-price { display: flex; align-items: center; gap: 8px; }
+  .price-new { font-size: 20px; font-weight: 700; color: var(--primary); }
+  .price-old { font-size: 13px; color: var(--text-light); text-decoration: line-through; }
+  .combo-emoji { font-size: 52px; line-height: 1; }
+
+  /* POPULAR ITEMS */
+  .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .view-all { font-size: 14px; font-weight: 600; color: var(--primary); cursor: pointer; }
+  .items-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 28px; }
+  .food-card { background: var(--bg); border: 1.5px solid var(--border); border-radius: 12px; overflow: hidden; cursor: pointer; transition: all 0.2s; }
+  .food-card:hover { border-color: var(--primary); transform: translateY(-2px); box-shadow: var(--card-shadow); }
+  .food-img { width: 100%; height: 110px; object-fit: cover; background: var(--bg-secondary); display: flex; align-items: center; justify-content: center; font-size: 48px; position: relative; }
+  .bestseller-badge { position: absolute; top: 8px; left: 8px; background: var(--primary); color: white; font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 20px; }
+  .food-info { padding: 10px 12px; }
+  .food-info h4 { font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+  .food-footer { display: flex; align-items: center; justify-content: space-between; margin-top: 6px; }
+  .food-price { font-size: 15px; font-weight: 700; color: var(--primary); }
+  .add-btn { background: var(--bg); border: 1.5px solid var(--primary); color: var(--primary); padding: 4px 12px; border-radius: 6px; font-size: 12px; font-weight: 700; cursor: pointer; font-family: 'DM Sans', sans-serif; transition: all 0.2s; }
+  .add-btn:hover { background: var(--primary); color: white; }
+
+  /* FEATURES */
+  .features { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; padding: 20px 0; border-top: 1px solid var(--border); }
+  .feature-item { display: flex; align-items: center; gap: 10px; }
+  .feature-icon { font-size: 28px; }
+  .feature-text strong { font-size: 13px; font-weight: 700; display: block; }
+  .feature-text span { font-size: 12px; color: var(--text-muted); }
+
+  /* RIGHT SIDEBAR */
+  .right-sidebar { width: var(--sidebar-width); flex-shrink: 0; background: var(--bg); border-left: 1px solid var(--border); padding: 16px; display: flex; flex-direction: column; gap: 16px; }
+
+  /* AI RECOMMENDATION */
+  .ai-section { background: var(--bg-tertiary); border: 1.5px solid var(--border); border-radius: 12px; padding: 14px; }
+  .ai-header { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; color: var(--text); margin-bottom: 12px; letter-spacing: 0.3px; text-transform: uppercase; }
+  .ai-star { color: var(--accent); font-size: 16px; }
+  .ai-featured { display: flex; gap: 10px; align-items: center; margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+  .ai-img { width: 72px; height: 72px; border-radius: 8px; background: var(--bg-secondary); flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 36px; }
+  .ai-info h4 { font-size: 14px; font-weight: 700; margin-bottom: 2px; }
+  .ai-info p { font-size: 12px; color: var(--text-muted); margin-bottom: 6px; }
+  .ai-info .price { font-size: 15px; font-weight: 700; color: var(--primary); }
+  .ai-badge { background: var(--primary); color: white; font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 20px; }
+  .btn-cart { background: var(--primary); color: white; border: none; padding: 8px 16px; border-radius: 7px; font-size: 13px; font-weight: 600; cursor: pointer; font-family: 'DM Sans', sans-serif; transition: background 0.2s; width: 100%; margin-top: 6px; }
+  .ai-list-item { display: flex; align-items: center; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid var(--border); }
+  .ai-list-item:last-child { border: none; }
+  .ai-list-left { display: flex; align-items: center; gap: 8px; }
+  .ai-list-img { width: 40px; height: 40px; border-radius: 6px; background: var(--bg-secondary); display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+  .ai-list-name { font-size: 13px; font-weight: 600; }
+  .ai-list-price { font-size: 13px; font-weight: 700; color: var(--primary); }
+  .btn-outline { background: transparent; border: 1.5px solid var(--primary); color: var(--primary); padding: 7px 14px; border-radius: 7px; font-size: 13px; font-weight: 600; cursor: pointer; font-family: 'DM Sans', sans-serif; transition: all 0.2s; width: 100%; margin-top: 8px; }
+  .btn-outline:hover { background: var(--primary); color: white; }
+
+  /* ORDER SECTION */
+  .order-section { background: var(--bg-tertiary); border: 1.5px solid var(--border); border-radius: 12px; padding: 14px; }
+  .order-header { font-size: 14px; font-weight: 700; color: var(--text); margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.3px; }
+  .order-item { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--border); }
+  .order-item-img { width: 36px; height: 36px; border-radius: 6px; background: var(--bg-secondary); display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+  .order-item-info { flex: 1; }
+  .order-item-info h5 { font-size: 13px; font-weight: 600; }
+  .order-item-info span { font-size: 11px; color: var(--text-muted); }
+  .order-item-price { font-size: 13px; font-weight: 700; color: var(--primary); }
+  .qty-control { display: flex; align-items: center; gap: 6px; }
+  .qty-btn { width: 22px; height: 22px; border-radius: 4px; border: 1.5px solid var(--border); background: var(--bg); color: var(--text); font-size: 14px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-family: 'DM Sans', sans-serif; }
+  .qty-val { font-size: 13px; font-weight: 700; min-width: 16px; text-align: center; }
+  .remove-btn { background: none; border: none; color: var(--text-light); cursor: pointer; font-size: 16px; padding: 2px; }
+  .order-totals { padding-top: 10px; }
+  .order-row { display: flex; justify-content: space-between; font-size: 13px; padding: 3px 0; color: var(--text-muted); }
+  .order-total-row { display: flex; justify-content: space-between; font-size: 16px; font-weight: 700; padding-top: 8px; margin-top: 4px; border-top: 1.5px solid var(--border); color: var(--text); }
+  .checkout-btn { background: var(--primary); color: white; border: none; padding: 13px; border-radius: 9px; font-size: 15px; font-weight: 700; cursor: pointer; font-family: 'DM Sans', sans-serif; transition: background 0.2s; width: 100%; margin-top: 12px; letter-spacing: 0.3px; }
+  .checkout-btn:hover { background: var(--primary-dark); }
+</style>
+</head>
+<body>
+
+<!-- TOP ANNOUNCEMENT BAR -->
+<div class="topbar">🎉 Free Delivery on orders above ₹299 | Order Now & Get 10% Off First Order!</div>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="logo">
+    <div class="logo-icon">☕</div>
+    <div class="logo-text">
+      <h1>Chai Pila</h1>
+      <span>Cafe & Restaurant</span>
+    </div>
+  </div>
+  <div class="search-bar">
+    <input type="text" placeholder="Search for pizza, burger, noodles..." />
+    <button class="search-btn">🔍</button>
+  </div>
+  <div class="nav-actions">
+    <div class="nav-location">
+      <span>📍</span>
+      <div>
+        <small style="font-size:11px;color:var(--text-muted)">Delivery to</small>
+        <span>Nagpur, MH</span>
+      </div>
+    </div>
+    <button class="nav-btn">👤 <span>Login / Signup</span></button>
+    <button class="nav-btn">🤍 <span>Wishlist</span></button>
+    <button class="nav-btn" style="position:relative">🛒 <span>Cart</span> <span class="cart-badge" id="cartBadge">3</span></button>
+    <button class="dark-toggle" onclick="toggleDark()">🌙 Dark Mode</button>
+  </div>
+</nav>
+
+<!-- CATEGORY NAV -->
+<div class="cat-nav">
+  <div class="all-cat">☰ All Categories</div>
+  <a class="cat-link active" onclick="scrollToSection('combos')">Combos</a>
+  <a class="cat-link" onclick="scrollToSection('thali')">Thali</a>
+  <a class="cat-link" onclick="scrollToSection('chinese')">Chinese</a>
+  <a class="cat-link" onclick="scrollToSection('pizza')">Pizza</a>
+  <a class="cat-link" onclick="scrollToSection('burger')">Burger</a>
+  <a class="cat-link" onclick="scrollToSection('momos')">Momos</a>
+  <a class="cat-link" onclick="scrollToSection('beverages')">Beverages</a>
+  <a class="cat-link" onclick="scrollToSection('desserts')">Desserts</a>
+  <a class="cat-link" onclick="scrollToSection('offers')">Offers</a>
+</div>
+
+<!-- MAIN LAYOUT -->
+<div class="main-layout">
+
+  <!-- LEFT SIDEBAR -->
+  <div class="left-sidebar">
+    <div class="sidebar-item" onclick="scrollToSection('combos')">
+      <div class="si-icon">🍕</div> Combo Offers
+    </div>
+    <div class="sidebar-item" onclick="scrollToSection('thali')">
+      <div class="si-icon">🍛</div> Sasuryadi Thali
+    </div>
+    <div class="sidebar-item" onclick="scrollToSection('chinese')">
+      <div class="si-icon">🍜</div> Chinese Menu
+    </div>
+    <div class="sidebar-item" onclick="scrollToSection('pizza')">
+      <div class="si-icon">🍔</div> Burgers, Pizzas & Snacks
+    </div>
+    <div class="sidebar-item" onclick="scrollToSection('momos')">
+      <div class="si-icon">🥟</div> Momos & Wraps
+    </div>
+    <div class="sidebar-item" onclick="scrollToSection('beverages')">
+      <div class="si-icon">🍹</div> Beverages & Mocktails
+    </div>
+    <div class="sidebar-item" onclick="scrollToSection('desserts')">
+      <div class="si-icon">🍨</div> Desserts & Ice Creams
+    </div>
+  </div>
+
+  <!-- CENTER CONTENT -->
+  <div class="center-content">
+
+    <!-- HERO BANNER -->
+    <div class="hero">
+      <div class="hero-text">
+        <h2>Delicious Food<br><span>Great Taste</span></h2>
+        <p>Order your favorite food from<br><strong>Chai Pila Cafe & Restaurant</strong></p>
+        <button class="btn-primary">Order Now</button>
+      </div>
+      <div class="hero-image">
+        <div class="pizza-circle">🍕</div>
+        <div class="burger-circle">🍔</div>
+      </div>
+    </div>
+
+    <!-- COMBO SECTION -->
+    <div id="combos">
+      <div class="combo-grid">
+        <div class="combo-card" onclick="addToCart('Pizza Combo', 250)">
+          <div class="combo-info">
+            <h3>Pizza Combo</h3>
+            <p>Pizza + Fries + Mocktail</p>
+            <div class="combo-price">
+              <span class="price-new">₹250</span>
+              <span class="price-old">₹280</span>
+            </div>
+          </div>
+          <div class="combo-emoji">🍕</div>
+        </div>
+        <div class="combo-card" onclick="addToCart('Sandwich Combo', 200)">
+          <div class="combo-info">
+            <h3>Sandwich Combo</h3>
+            <p>Sandwich + Fries + Mocktail</p>
+            <div class="combo-price">
+              <span class="price-new">₹200</span>
+              <span class="price-old">₹230</span>
+            </div>
+          </div>
+          <div class="combo-emoji">🥪</div>
+        </div>
+        <div class="combo-card" onclick="addToCart('Special Thali', 150)">
+          <div class="combo-info">
+            <h3>Special Thali</h3>
+            <p>Authentic Maharashtrian Thali</p>
+            <div class="combo-price">
+              <span class="price-new">From ₹150</span>
+            </div>
+          </div>
+          <div class="combo-emoji">🍛</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- POPULAR ITEMS -->
+    <div>
+      <div class="section-header">
+        <div class="section-title">Popular Items</div>
+        <span class="view-all">View All →</span>
+      </div>
+      <div class="items-grid" id="popularItems">
+        <div class="food-card" onclick="addToCart('Chicken Chilly', 160)">
+          <div class="food-img">🍗</div>
+          <div class="food-info">
+            <h4>Chicken Chilly</h4>
+            <div class="food-footer">
+              <span class="food-price">₹160</span>
+              <button class="add-btn">Add +</button>
+            </div>
+          </div>
+        </div>
+        <div class="food-card" onclick="addToCart('Veg Cheese Burger', 100)">
+          <div class="food-img">🍔</div>
+          <div class="food-info">
+            <h4>Veg Cheese Burger</h4>
+            <div class="food-footer">
+              <span class="food-price">₹100</span>
+              <button class="add-btn">Add +</button>
+            </div>
+          </div>
+        </div>
+        <div class="food-card" onclick="addToCart('Paneer Chilly Pizza', 180)">
+          <div class="food-img" style="position:relative">🍕 <span class="bestseller-badge">Bestseller</span></div>
+          <div class="food-info">
+            <h4>Paneer Chilly Pizza</h4>
+            <div class="food-footer">
+              <span class="food-price">₹180</span>
+              <button class="add-btn">Add +</button>
+            </div>
+          </div>
+        </div>
+        <div class="food-card" onclick="addToCart('Chicken Momos', 100)">
+          <div class="food-img">🥟</div>
+          <div class="food-info">
+            <h4>Chicken Momos</h4>
+            <div class="food-footer">
+              <span class="food-price">₹100</span>
+              <button class="add-btn">Add +</button>
+            </div>
+          </div>
+        </div>
+        <div class="food-card" onclick="addToCart('Cold Coffee', 70)">
+          <div class="food-img">☕</div>
+          <div class="food-info">
+            <h4>Cold Coffee</h4>
+            <div class="food-footer">
+              <span class="food-price">₹70</span>
+              <button class="add-btn">Add +</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CHINESE SECTION -->
+    <div id="chinese">
+      <div class="section-header"><div class="section-title">🍜 Chinese Menu</div><span class="view-all">View All →</span></div>
+      <div class="items-grid">
+        <div class="food-card" onclick="addToCart('Veg Hakka Noodles', 70)">
+          <div class="food-img">🍝</div>
+          <div class="food-info"><h4>Veg Hakka Noodles</h4><div class="food-footer"><span class="food-price">₹70 / ₹140</span><button class="add-btn">Add +</button></div></div>
+        </div>
+        <div class="food-card" onclick="addToCart('Chicken Schezwan Noodles', 90)">
+          <div class="food-img">🍜</div>
+          <div class="food-info"><h4>Chicken Schezwan Noodles</h4><div class="food-footer"><span class="food-price">₹90 / ₹180</span><button class="add-btn">Add +</button></div></div>
+        </div>
+        <div class="food-card" onclick="addToCart('Veg Fried Rice', 70)">
+          <div class="food-img">🍚</div>
+          <div class="food-info"><h4>Veg Fried Rice</h4><div class="food-footer"><span class="food-price">₹70 / ₹140</span><button class="add-btn">Add +</button></div></div>
+        </div>
+        <div class="food-card" onclick="addToCart('Paneer Chilly', 100)">
+          <div class="food-img">🧀</div>
+          <div class="food-info"><h4>Paneer Chilly</h4><div class="food-footer"><span class="food-price">₹100 / ₹180</span><button class="add-btn">Add +</button></div></div>
+        </div>
+        <div class="food-card" onclick="addToCart('Chicken Lollipop', 100)">
+          <div class="food-img">🍗</div>
+          <div class="food-info"><h4>Chicken Lollipop</h4><div class="food-footer"><span class="food-price">₹100 / ₹180</span><button class="add-btn">Add +</button></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- THALI SECTION -->
+    <div id="thali">
+      <div class="section-header"><div class="section-title">🍛 Sasuryadi Thali</div><span class="view-all">View All →</span></div>
+      <div class="items-grid">
+        <div class="food-card" onclick="addToCart('Veg Thali', 150)">
+          <div class="food-img">🥗</div>
+          <div class="food-info"><h4>Veg Thali</h4><div class="food-footer"><span class="food-price">₹150</span><button class="add-btn">Add +</button></div></div>
+        </div>
+        <div class="food-card" onclick="addToCart('Chicken Thali', 180)">
+          <div class="food-img">🍗</div>
+          <div class="food-info"><h4>Chicken Thali</h4><div class="food-footer"><span class="food-price">₹180</span><button class="add-btn">Add +</button></div></div>
+        </div>
+        <div class="food-card" onclick="addToCart('Gavran Chicken Thali', 230)">
+          <div class="food-img" style="position:relative">🐔 <span class="bestseller-badge">Special</span></div>
+          <div class="food-info"><h4>Gavran Chicken Thali</h4><div class="food-footer"><span class="food-price">₹230</span><button class="add-btn">Add +</button></div></div>
+        </div>
+        <div class="food-card" onclick="addToCart('Mutton Thali', 250)">
+          <div class="food-img">🍖</div>
+          <div class="food-info"><h4>Mutton Thali</h4><div class="food-footer"><span class="food-price">₹250</span><button class="add-btn">Add +</button></div></div>
+        </div>
+        <div class="food-card" onclick="addToCart('Empty Thali', 100)">
+          <div class="food-img">🫙</div>
+          <div class="food-info"><h4>Thali (Empty)</h4><div class="food-footer"><span class="food-price">₹100</span><button class="add-btn">Add +</button></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PIZZA SECTION -->
+    <div id="pizza">
+      <div class="section-header"><div class="section-title">🍕 Pizzas</div><span class="view-all">View All →</span></div>
+      <div class="items-grid">
+        <div class="food-card" onclick="addToCart('Margarita Pizza', 130)">
+          <div class="food-img">🍕</div>
+          <div class="food-info"><h4>Margarita Pizza</h4><div class="food-footer"><span class="food-price">₹130</span><button class="add-btn">Add +</button></div></div>
+        </div>
+        <div class="food-card" onclick="addToCart('Paneer Chilly Pizza', 180)">
+          <div class="food-img">🍕</div>
+          <div class="food-info"><h4>Paneer Chilly Pizza</h4><div class="food-footer"><span class="food-price">₹180</span><button class="add-btn">Add +</button></div></div>
+        </div>
+        <div class="food-card" onclick="addToCart('Chicken Farm Pizza', 150)">
+          <div class="food-img">🍕</div>
+          <div class="food-info"><h4>Chicken Farm Pizza</h4><div class="food-footer"><span class="food-price">₹150</span><button class="add-btn">Add +</button></div></div>
+        </div>
+        <div class="food-card" onclick="addToCart('Schezwan Veg Pizza', 150)">
+          <div class="food-img">🍕</div>
+          <div class="food-info"><h4>Schezwan Veg Pizza</h4><div class="food-footer"><span class="food-price">₹150</span><button class="add-btn">Add +</button></div></div>
+        </div>
+        <div class="food-card" onclick="addToCart('Chicken Chilly Pizza', 180)">
+          <div class="food-img">🍕</div>
+          <div class="food-info"><h4>Chicken Chilly Pizza</h4><div class="food-footer"><span class="food-price">₹180</span><button class="add-btn">Add +</button></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BURGER SECTION -->
+    <div id="burger">
+      <div class="section-header"><div class="section-title">🍔 Burgers</div><span class="view-all">View All →</span></div>
+      <div class="items-grid">
+        <div class="food-card" onclick="addToCart('Chai Pila Classic Burger', 80)"><div class="food-img">🍔</div><div class="food-info"><h4>Classic Burger</h4><div class="food-footer"><span class="food-price">₹80</span><button class="add-btn">Add +</button></div></div></div>
+        <div class="food-card" onclick="addToCart('Paneer Cheese Burger', 120)"><div class="food-img">🍔</div><div class="food-info"><h4>Paneer Cheese Burger</h4><div class="food-footer"><span class="food-price">₹120</span><button class="add-btn">Add +</button></div></div></div>
+        <div class="food-card" onclick="addToCart('Chicken Iceberg Burger', 100)"><div class="food-img">🍔</div><div class="food-info"><h4>Chicken Iceberg Burger</h4><div class="food-footer"><span class="food-price">₹100</span><button class="add-btn">Add +</button></div></div></div>
+        <div class="food-card" onclick="addToCart('Veg Cheese Sandwich', 90)"><div class="food-img">🥪</div><div class="food-info"><h4>Veg Cheese Sandwich</h4><div class="food-footer"><span class="food-price">₹90</span><button class="add-btn">Add +</button></div></div></div>
+        <div class="food-card" onclick="addToCart('Peri Peri Fries', 80)"><div class="food-img">🍟</div><div class="food-info"><h4>Peri Peri Fries</h4><div class="food-footer"><span class="food-price">₹80</span><button class="add-btn">Add +</button></div></div></div>
+      </div>
+    </div>
+
+    <!-- MOMOS SECTION -->
+    <div id="momos">
+      <div class="section-header"><div class="section-title">🥟 Momos & Wraps</div><span class="view-all">View All →</span></div>
+      <div class="items-grid">
+        <div class="food-card" onclick="addToCart('Veg Steam Momos', 100)"><div class="food-img">🥟</div><div class="food-info"><h4>Veg Steam Momos</h4><div class="food-footer"><span class="food-price">₹100</span><button class="add-btn">Add +</button></div></div></div>
+        <div class="food-card" onclick="addToCart('Chicken Chilly Momos', 120)"><div class="food-img">🥟</div><div class="food-info"><h4>Chicken Chilly Momos</h4><div class="food-footer"><span class="food-price">₹120</span><button class="add-btn">Add +</button></div></div></div>
+        <div class="food-card" onclick="addToCart('Paneer Wrap', 100)"><div class="food-img">🌯</div><div class="food-info"><h4>Paneer Wrap</h4><div class="food-footer"><span class="food-price">₹100</span><button class="add-btn">Add +</button></div></div></div>
+        <div class="food-card" onclick="addToCart('Chicken Schezwan Wrap', 100)"><div class="food-img">🌯</div><div class="food-info"><h4>Chicken Schezwan Wrap</h4><div class="food-footer"><span class="food-price">₹100</span><button class="add-btn">Add +</button></div></div></div>
+        <div class="food-card" onclick="addToCart('Paneer Fried Momos', 120)"><div class="food-img">🥟</div><div class="food-info"><h4>Paneer Fried Momos</h4><div class="food-footer"><span class="food-price">₹120</span><button class="add-btn">Add +</button></div></div></div>
+      </div>
+    </div>
+
+    <!-- BEVERAGES -->
+    <div id="beverages">
+      <div class="section-header"><div class="section-title">🍹 Beverages & Mocktails</div><span class="view-all">View All →</span></div>
+      <div class="items-grid">
+        <div class="food-card" onclick="addToCart('Cold Coffee With Ice Cream', 100)"><div class="food-img">☕</div><div class="food-info"><h4>Cold Coffee With Ice Cream</h4><div class="food-footer"><span class="food-price">₹100</span><button class="add-btn">Add +</button></div></div></div>
+        <div class="food-card" onclick="addToCart('Blue Lagoon', 80)"><div class="food-img">🧊</div><div class="food-info"><h4>Blue Lagoon</h4><div class="food-footer"><span class="food-price">₹80</span><button class="add-btn">Add +</button></div></div></div>
+        <div class="food-card" onclick="addToCart('Lemon Mint Mojito', 80)"><div class="food-img">🍋</div><div class="food-info"><h4>Lemon Mint Mojito</h4><div class="food-footer"><span class="food-price">₹80</span><button class="add-btn">Add +</button></div></div></div>
+        <div class="food-card" onclick="addToCart('Mango Punch', 50)"><div class="food-img">🥭</div><div class="food-info"><h4>Mango Punch</h4><div class="food-footer"><span class="food-price">₹50</span><button class="add-btn">Add +</button></div></div></div>
+        <div class="food-card" onclick="addToCart('Hot Coffee', 40)"><div class="food-img">☕</div><div class="food-info"><h4>Hot Coffee</h4><div class="food-footer"><span class="food-price">₹40</span><button class="add-btn">Add +</button></div></div></div>
+      </div>
+    </div>
+
+    <!-- DESSERTS -->
+    <div id="desserts">
+      <div class="section-header"><div class="section-title">🍨 Desserts & Ice Creams</div><span class="view-all">View All →</span></div>
+      <div class="items-grid">
+        <div class="food-card" onclick="addToCart('Chocolate Brownie Sizzler', 100)"><div class="food-img">🍫</div><div class="food-info"><h4>Chocolate Brownie Sizzler</h4><div class="food-footer"><span class="food-price">₹100</span><button class="add-btn">Add +</button></div></div></div>
+        <div class="food-card" onclick="addToCart('Mango Falooda', 100)"><div class="food-img">🥭</div><div class="food-info"><h4>Mango Falooda</h4><div class="food-footer"><span class="food-price">₹100</span><button class="add-btn">Add +</button></div></div></div>
+        <div class="food-card" onclick="addToCart('Kitkat Milk Shake', 100)"><div class="food-img">🥤</div><div class="food-info"><h4>Kitkat Milk Shake</h4><div class="food-footer"><span class="food-price">₹100</span><button class="add-btn">Add +</button></div></div></div>
+        <div class="food-card" onclick="addToCart('Softy Ice Cream', 25)"><div class="food-img">🍦</div><div class="food-info"><h4>Softy Ice Cream</h4><div class="food-footer"><span class="food-price">₹25</span><button class="add-btn">Add +</button></div></div></div>
+        <div class="food-card" onclick="addToCart('Falooda with Ice Cream', 120)"><div class="food-img">🍨</div><div class="food-info"><h4>Falooda with Ice Cream</h4><div class="food-footer"><span class="food-price">₹120</span><button class="add-btn">Add +</button></div></div></div>
+      </div>
+    </div>
+
+    <!-- FEATURES BAR -->
+    <div class="features">
+      <div class="feature-item">
+        <span class="feature-icon">🛵</span>
+        <div class="feature-text"><strong>Fast Delivery</strong><span>On time, every time</span></div>
+      </div>
+      <div class="feature-item">
+        <span class="feature-icon">⭐</span>
+        <div class="feature-text"><strong>Best Quality</strong><span>Fresh & Tasty Food</span></div>
+      </div>
+      <div class="feature-item">
+        <span class="feature-icon">💳</span>
+        <div class="feature-text"><strong>Easy Payments</strong><span>Secure & Safe</span></div>
+      </div>
+      <div class="feature-item">
+        <span class="feature-icon">🎧</span>
+        <div class="feature-text"><strong>24/7 Support</strong><span>We are here to help</span></div>
+      </div>
+    </div>
+
+  </div><!-- end center-content -->
+
+  <!-- RIGHT SIDEBAR -->
+  <div class="right-sidebar">
+    <!-- AI Recommendation -->
+    <div class="ai-section">
+      <div class="ai-header">
+        <span class="ai-star">✦</span> AI Food Recommendation
+      </div>
+      <div class="ai-featured">
+        <div class="ai-img">🍜</div>
+        <div class="ai-info">
+          <div style="display:flex;align-items:center;gap:6px;margin-bottom:3px">
+            <h4>Chicken Schezwan Noodles</h4>
+            <span class="ai-badge">Bestseller</span>
+          </div>
+          <p>Spicy, tasty & full of flavors</p>
+          <span class="price">₹180</span>
+        </div>
+      </div>
+      <button class="btn-cart" onclick="addToCart('Chicken Schezwan Noodles', 180)">Add to Cart</button>
+      <div style="margin-top:10px">
+        <div class="ai-list-item">
+          <div class="ai-list-left">
+            <div class="ai-list-img">🍕</div>
+            <span class="ai-list-name">Paneer Chilly Pizza</span>
+          </div>
+          <span class="ai-list-price">₹180</span>
+        </div>
+        <div class="ai-list-item">
+          <div class="ai-list-left">
+            <div class="ai-list-img">☕</div>
+            <span class="ai-list-name">Cold Coffee with Ice Cream</span>
+          </div>
+          <span class="ai-list-price">₹100</span>
+        </div>
+      </div>
+      <button class="btn-outline">Explore More Recommendations</button>
+    </div>
+
+    <!-- Your Order -->
+    <div class="order-section">
+      <div class="order-header">Your Order</div>
+      <div id="cartItems">
+        <div class="order-item" data-item="Veg Hakka Noodles" data-price="70">
+          <div class="order-item-img">🍝</div>
+          <div class="order-item-info"><h5>Veg Hakka Noodles</h5><span>Half</span></div>
+          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">
+            <span class="order-item-price">₹70</span>
+            <div class="qty-control">
+              <button class="qty-btn" onclick="changeQty(this,-1)">−</button>
+              <span class="qty-val">1</span>
+              <button class="qty-btn" onclick="changeQty(this,1)">+</button>
+              <button class="remove-btn" onclick="removeItem(this)">✕</button>
+            </div>
+          </div>
+        </div>
+        <div class="order-item" data-item="Peri Peri Fries" data-price="80">
+          <div class="order-item-img">🍟</div>
+          <div class="order-item-info"><h5>Peri Peri Fries</h5></div>
+          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">
+            <span class="order-item-price">₹80</span>
+            <div class="qty-control">
+              <button class="qty-btn" onclick="changeQty(this,-1)">−</button>
+              <span class="qty-val">1</span>
+              <button class="qty-btn" onclick="changeQty(this,1)">+</button>
+              <button class="remove-btn" onclick="removeItem(this)">✕</button>
+            </div>
+          </div>
+        </div>
+        <div class="order-item" data-item="Blue Lagoon Mocktail" data-price="80">
+          <div class="order-item-img">🧊</div>
+          <div class="order-item-info"><h5>Blue Lagoon Mocktail</h5></div>
+          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">
+            <span class="order-item-price">₹80</span>
+            <div class="qty-control">
+              <button class="qty-btn" onclick="changeQty(this,-1)">−</button>
+              <span class="qty-val">1</span>
+              <button class="qty-btn" onclick="changeQty(this,1)">+</button>
+              <button class="remove-btn" onclick="removeItem(this)">✕</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="order-totals">
+        <div class="order-row"><span>Subtotal</span><span id="subtotal">₹230</span></div>
+        <div class="order-row"><span>Delivery Fee</span><span>₹20</span></div>
+        <div class="order-total-row"><span>Total</span><span id="totalPrice">₹250</span></div>
+      </div>
+      <button class="checkout-btn">Proceed to Checkout</button>
+    </div>
+  </div>
+
+</div><!-- end main-layout -->
+
+<script>
+  let isDark = false;
+  function toggleDark() {
+    isDark = !isDark;
+    document.body.setAttribute('data-theme', isDark ? 'dark' : '');
+    document.querySelector('.dark-toggle').textContent = isDark ? '☀️ Light Mode' : '🌙 Dark Mode';
+  }
+
+  function scrollToSection(id) {
+    const el = document.getElementById(id);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    document.querySelectorAll('.cat-link').forEach(l => l.classList.remove('active'));
+    event.target.classList.add('active');
+  }
+
+  function calcTotal() {
+    let sub = 0;
+    document.querySelectorAll('#cartItems .order-item').forEach(item => {
+      const price = parseInt(item.dataset.price);
+      const qty = parseInt(item.querySelector('.qty-val').textContent);
+      sub += price * qty;
+    });
+    document.getElementById('subtotal').textContent = '₹' + sub;
+    document.getElementById('totalPrice').textContent = '₹' + (sub + 20);
+    document.getElementById('cartBadge').textContent = document.querySelectorAll('#cartItems .order-item').length;
+  }
+
+  function changeQty(btn, delta) {
+    const qtyEl = btn.parentElement.querySelector('.qty-val');
+    let q = parseInt(qtyEl.textContent) + delta;
+    if (q < 1) q = 1;
+    qtyEl.textContent = q;
+    calcTotal();
+  }
+
+  function removeItem(btn) {
+    btn.closest('.order-item').remove();
+    calcTotal();
+  }
+
+  function addToCart(name, price) {
+    const container = document.getElementById('cartItems');
+    const emojis = {
+      'Pizza': '🍕', 'Burger': '🍔', 'Sandwich': '🥪', 'Thali': '🍛',
+      'Noodles': '🍝', 'Rice': '🍚', 'Chilly': '🌶️', 'Momos': '🥟',
+      'Wrap': '🌯', 'Fries': '🍟', 'Coffee': '☕', 'Mojito': '🍋',
+      'Falooda': '🍨', 'Shake': '🥤', 'Ice': '🍦', 'Lagoon': '🧊',
+      'Punch': '🥭', 'Chicken': '🍗', 'Mutton': '🍖', 'Paneer': '🧀',
+    };
+    let emoji = '🍽️';
+    for (const [k, v] of Object.entries(emojis)) {
+      if (name.includes(k)) { emoji = v; break; }
+    }
+    const div = document.createElement('div');
+    div.className = 'order-item';
+    div.dataset.item = name;
+    div.dataset.price = price;
+    div.innerHTML = `
+      <div class="order-item-img">${emoji}</div>
+      <div class="order-item-info"><h5>${name}</h5></div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">
+        <span class="order-item-price">₹${price}</span>
+        <div class="qty-control">
+          <button class="qty-btn" onclick="changeQty(this,-1)">−</button>
+          <span class="qty-val">1</span>
+          <button class="qty-btn" onclick="changeQty(this,1)">+</button>
+          <button class="remove-btn" onclick="removeItem(this)">✕</button>
+        </div>
+      </div>`;
+    container.appendChild(div);
+    calcTotal();
+    div.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    async function loadMenuFromDatabase() {
+  try {
+    const response = await fetch('http://localhost:5000/api/menu');
+    const menuItems = await response.json();
+    
+    // Yahan tum looping chalakar items-grid ke andar div elements render kar sakte ho
+    console.log(menuItems);
+  } catch (err) {
+    console.error("Menu load nahi ho paya", err);
+  }
+}
+async function placeOrder() {
+  const items = [];
+  document.querySelectorAll('#cartItems .order-item').forEach(item => {
+    items.push({
+      name: item.dataset.item,
+      price: parseInt(item.dataset.price),
+      quantity: parseInt(item.querySelector('.qty-val').textContent)
+    });
+  });
+
+  const orderData = {
+    items: items,
+    subtotal: parseInt(document.getElementById('subtotal').textContent.replace('₹', '')),
+    deliveryFee: 20,
+    total: parseInt(document.getElementById('totalPrice').textContent.replace('₹', ''))
+  };
+
+  try {
+    const response = await fetch('http://localhost:5000/api/orders', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(orderData)
+    });
+    if(response.ok) {
+       alert('🎉 Swiggy ki tarah Order Successfully Place Ho Gaya!');
+       document.getElementById('cartItems').innerHTML = ''; // Cart clear
+       calcTotal();
+    }
+  } catch (error) {
+     alert('Order fail ho gaya!');
+  }
+}
+//
+window.onload = loadMenuFromDatabase;
+  }
+</script>
+</body>
+</html>
